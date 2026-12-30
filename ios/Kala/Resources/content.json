@@ -1,0 +1,649 @@
+{
+ "juz": [
+  {
+   "number": 1,
+   "startSurah": 1,
+   "startAyah": 1,
+   "endSurah": 2,
+   "endAyah": 141
+  },
+  {
+   "number": 2,
+   "startSurah": 2,
+   "startAyah": 142,
+   "endSurah": 2,
+   "endAyah": 252
+  },
+  {
+   "number": 3,
+   "startSurah": 2,
+   "startAyah": 253,
+   "endSurah": 3,
+   "endAyah": 92
+  },
+  {
+   "number": 4,
+   "startSurah": 3,
+   "startAyah": 93,
+   "endSurah": 4,
+   "endAyah": 23
+  },
+  {
+   "number": 5,
+   "startSurah": 4,
+   "startAyah": 24,
+   "endSurah": 4,
+   "endAyah": 147
+  },
+  {
+   "number": 6,
+   "startSurah": 4,
+   "startAyah": 148,
+   "endSurah": 5,
+   "endAyah": 81
+  },
+  {
+   "number": 7,
+   "startSurah": 5,
+   "startAyah": 82,
+   "endSurah": 6,
+   "endAyah": 110
+  },
+  {
+   "number": 8,
+   "startSurah": 6,
+   "startAyah": 111,
+   "endSurah": 7,
+   "endAyah": 87
+  },
+  {
+   "number": 9,
+   "startSurah": 7,
+   "startAyah": 88,
+   "endSurah": 8,
+   "endAyah": 40
+  },
+  {
+   "number": 10,
+   "startSurah": 8,
+   "startAyah": 41,
+   "endSurah": 9,
+   "endAyah": 92
+  },
+  {
+   "number": 11,
+   "startSurah": 9,
+   "startAyah": 93,
+   "endSurah": 11,
+   "endAyah": 5
+  },
+  {
+   "number": 12,
+   "startSurah": 11,
+   "startAyah": 6,
+   "endSurah": 12,
+   "endAyah": 52
+  },
+  {
+   "number": 13,
+   "startSurah": 12,
+   "startAyah": 53,
+   "endSurah": 14,
+   "endAyah": 52
+  },
+  {
+   "number": 14,
+   "startSurah": 15,
+   "startAyah": 1,
+   "endSurah": 16,
+   "endAyah": 128
+  },
+  {
+   "number": 15,
+   "startSurah": 17,
+   "startAyah": 1,
+   "endSurah": 18,
+   "endAyah": 74
+  },
+  {
+   "number": 16,
+   "startSurah": 18,
+   "startAyah": 75,
+   "endSurah": 20,
+   "endAyah": 135
+  },
+  {
+   "number": 17,
+   "startSurah": 21,
+   "startAyah": 1,
+   "endSurah": 22,
+   "endAyah": 78
+  },
+  {
+   "number": 18,
+   "startSurah": 23,
+   "startAyah": 1,
+   "endSurah": 25,
+   "endAyah": 20
+  },
+  {
+   "number": 19,
+   "startSurah": 25,
+   "startAyah": 21,
+   "endSurah": 27,
+   "endAyah": 55
+  },
+  {
+   "number": 20,
+   "startSurah": 27,
+   "startAyah": 56,
+   "endSurah": 29,
+   "endAyah": 45
+  },
+  {
+   "number": 21,
+   "startSurah": 29,
+   "startAyah": 46,
+   "endSurah": 33,
+   "endAyah": 30
+  },
+  {
+   "number": 22,
+   "startSurah": 33,
+   "startAyah": 31,
+   "endSurah": 36,
+   "endAyah": 27
+  },
+  {
+   "number": 23,
+   "startSurah": 36,
+   "startAyah": 28,
+   "endSurah": 39,
+   "endAyah": 31
+  },
+  {
+   "number": 24,
+   "startSurah": 39,
+   "startAyah": 32,
+   "endSurah": 41,
+   "endAyah": 46
+  },
+  {
+   "number": 25,
+   "startSurah": 41,
+   "startAyah": 47,
+   "endSurah": 45,
+   "endAyah": 37
+  },
+  {
+   "number": 26,
+   "startSurah": 46,
+   "startAyah": 1,
+   "endSurah": 51,
+   "endAyah": 30
+  },
+  {
+   "number": 27,
+   "startSurah": 51,
+   "startAyah": 31,
+   "endSurah": 57,
+   "endAyah": 29
+  },
+  {
+   "number": 28,
+   "startSurah": 58,
+   "startAyah": 1,
+   "endSurah": 66,
+   "endAyah": 12
+  },
+  {
+   "number": 29,
+   "startSurah": 67,
+   "startAyah": 1,
+   "endSurah": 77,
+   "endAyah": 50
+  },
+  {
+   "number": 30,
+   "startSurah": 78,
+   "startAyah": 1,
+   "endSurah": 114,
+   "endAyah": 6
+  }
+ ],
+ "surahTranslations": [
+  "Pembukaan",
+  "Sapi Betina",
+  "Keluarga Imran",
+  "Wanita",
+  "Hidangan",
+  "Binatang Ternak",
+  "Tempat Tertinggi",
+  "Rampasan Perang",
+  "Pengampunan",
+  "Yunus",
+  "Hud",
+  "Yusuf",
+  "Guruh",
+  "Ibrahim",
+  "Batu Karang",
+  "Lebah",
+  "Perjalanan Malam",
+  "Penghuni Gua",
+  "Maryam",
+  "Ta Ha",
+  "Para Nabi",
+  "Haji",
+  "Orang-orang Mukmin",
+  "Cahaya",
+  "Pembeda",
+  "Para Penyair",
+  "Semut",
+  "Kisah-kisah",
+  "Laba-laba",
+  "Bangsa Romawi",
+  "Luqman",
+  "Sujud",
+  "Golongan yang Bersekutu",
+  "Saba'",
+  "Pencipta",
+  "Ya Sin",
+  "Barisan-barisan",
+  "Shad",
+  "Rombongan",
+  "Yang Mengampuni",
+  "Yang Dijelaskan",
+  "Musyawarah",
+  "Perhiasan Emas",
+  "Kabut",
+  "Yang Berlutut",
+  "Bukit Pasir",
+  "Muhammad",
+  "Kemenangan",
+  "Kamar-kamar",
+  "Qaf",
+  "Angin yang Menerbangkan",
+  "Bukit",
+  "Bintang",
+  "Bulan",
+  "Yang Maha Pemurah",
+  "Hari Kiamat",
+  "Besi",
+  "Wanita yang Mengajukan Gugatan",
+  "Pengusiran",
+  "Wanita yang Diuji",
+  "Barisan",
+  "Jumat",
+  "Orang-orang Munafik",
+  "Hari Dinampakkan Kesalahan",
+  "Talak",
+  "Pengharaman",
+  "Kerajaan",
+  "Pena",
+  "Hari Kiamat",
+  "Tempat Naik",
+  "Nuh",
+  "Jin",
+  "Orang yang Berselimut",
+  "Orang yang Berkemul",
+  "Hari Kiamat",
+  "Manusia",
+  "Malaikat yang Diutus",
+  "Berita Besar",
+  "Malaikat yang Mencabut",
+  "Bermuka Masam",
+  "Menggulung",
+  "Terbelah",
+  "Orang-orang yang Curang",
+  "Terbelah",
+  "Gugusan Bintang",
+  "Yang Datang di Malam Hari",
+  "Yang Paling Tinggi",
+  "Hari Pembalasan",
+  "Fajar",
+  "Negeri",
+  "Matahari",
+  "Malam",
+  "Waktu Duha",
+  "Kelapangan",
+  "Buah Tin",
+  "Segumpal Darah",
+  "Kemuliaan",
+  "Bukti yang Nyata",
+  "Guncangan",
+  "Kuda Perang yang Berlari Kencang",
+  "Hari Kiamat",
+  "Bermegah-megahan",
+  "Waktu",
+  "Pengumpat",
+  "Gajah",
+  "Suku Quraisy",
+  "Barang-barang yang Berguna",
+  "Nikmat yang Berlimpah",
+  "Orang-orang Kafir",
+  "Pertolongan",
+  "Gejolak Api",
+  "Kemurnian Keesaan Allah",
+  "Waktu Subuh",
+  "Manusia"
+ ],
+ "doa": [
+  {
+   "id": 1,
+   "title": "Doa Sebelum Makan",
+   "category": "Harian",
+   "arabic": "اَللّٰهُمَّ بَارِكْ لَنَا فِيْمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ",
+   "latin": "Allahumma baarik lanaa fiimaa razaqtanaa wa qinaa 'adzaa ban naar",
+   "translation": "Ya Allah, berkahilah kami dalam rezeki yang telah Engkau berikan kepada kami dan peliharalah kami dari siksa api neraka."
+  },
+  {
+   "id": 2,
+   "title": "Doa Sesudah Makan",
+   "category": "Harian",
+   "arabic": "اَلْحَمْدُ لِلّٰهِ الَّذِيْ أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِيْنَ",
+   "latin": "Alhamdulillaahil ladzii ath'amanaa wa saqaanaa wa ja'alanaa minal muslimiin",
+   "translation": "Segala puji bagi Allah yang telah memberi kami makan dan minum serta menjadikan kami termasuk orang-orang Islam."
+  },
+  {
+   "id": 3,
+   "title": "Doa Sebelum Tidur",
+   "category": "Harian",
+   "arabic": "بِاسْمِكَ اللّٰهُمَّ أَحْيَا وَأَمُوْتُ",
+   "latin": "Bismikallaahumma ahyaa wa amuut",
+   "translation": "Dengan menyebut nama-Mu ya Allah, aku hidup dan aku mati."
+  },
+  {
+   "id": 4,
+   "title": "Doa Bangun Tidur",
+   "category": "Harian",
+   "arabic": "اَلْحَمْدُ لِلّٰهِ الَّذِيْ أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُوْرُ",
+   "latin": "Alhamdulillaahil ladzii ahyaanaa ba'da maa amaatanaa wa ilaihin nusyuur",
+   "translation": "Segala puji bagi Allah yang telah menghidupkan kami sesudah mematikan kami dan kepada-Nya kami dikembalikan."
+  },
+  {
+   "id": 5,
+   "title": "Doa Masuk Masjid",
+   "category": "Ibadah",
+   "arabic": "اَللّٰهُمَّ افْتَحْ لِيْ أَبْوَابَ رَحْمَتِكَ",
+   "latin": "Allaahummaf tahlii abwaaba rahmatik",
+   "translation": "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu."
+  },
+  {
+   "id": 6,
+   "title": "Doa Keluar Masjid",
+   "category": "Ibadah",
+   "arabic": "اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ مِنْ فَضْلِكَ",
+   "latin": "Allaahumma innii as-aluka min fadllik",
+   "translation": "Ya Allah, sesungguhnya aku memohon kepada-Mu dari karunia-Mu."
+  },
+  {
+   "id": 7,
+   "title": "Doa Masuk Kamar Mandi",
+   "category": "Harian",
+   "arabic": "اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
+   "latin": "Allaahumma innii a'uudzubika minal khubutsi wal khabaa-its",
+   "translation": "Ya Allah, sesungguhnya aku berlindung kepada-Mu dari godaan setan laki-laki dan setan perempuan."
+  },
+  {
+   "id": 8,
+   "title": "Doa Keluar Kamar Mandi",
+   "category": "Harian",
+   "arabic": "غُفْرَانَكَ",
+   "latin": "Ghufraanak",
+   "translation": "Aku memohon ampun kepada-Mu."
+  },
+  {
+   "id": 9,
+   "title": "Doa Bercermin",
+   "category": "Harian",
+   "arabic": "اَللّٰهُمَّ كَمَا حَسَّنْتَ خَلْقِيْ فَحَسِّنْ خُلُقِيْ",
+   "latin": "Allaahumma kamaa hassanta khalqii fahassin khuluqii",
+   "translation": "Ya Allah, sebagaimana Engkau perindah kejadianku, maka perindah pula akhlakku."
+  },
+  {
+   "id": 10,
+   "title": "Doa Keluar Rumah",
+   "category": "Harian",
+   "arabic": "بِسْمِ اللّٰهِ تَوَكَّلْتُ عَلَى اللّٰهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ",
+   "latin": "Bismillaahi tawakkaltu 'alallaahi laa hawla walaa quwwata illaa billaah",
+   "translation": "Dengan nama Allah, aku bertawakal kepada Allah, tidak ada daya dan kekuatan kecuali dengan pertolongan Allah."
+  },
+  {
+   "id": 11,
+   "title": "Doa Masuk Rumah",
+   "category": "Harian",
+   "arabic": "بِسْمِ اللّٰهِ وَلَجْنَا وَبِسْمِ اللّٰهِ خَرَجْنَا وَعَلَى اللّٰهِ رَبِّنَا تَوَكَّلْنَا",
+   "latin": "Bismillaahi walajnaa wa bismillaahi kharajnaa wa 'alallaahi rabbanaa tawakkalnaa",
+   "translation": "Dengan nama Allah kami masuk, dengan nama Allah kami keluar, dan kepada Allah Tuhan kami, kami bertawakal."
+  },
+  {
+   "id": 12,
+   "title": "Doa Berbuka Puasa",
+   "category": "Ramadan",
+   "arabic": "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوْقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللّٰهُ",
+   "latin": "Dzahabazh zhama-u wabtallatil 'uruuqu wa tsabatal ajru insyaa-Allaah",
+   "translation": "Telah hilang dahaga, urat-urat telah basah dan pahala telah ditetapkan, insya Allah."
+  },
+  {
+   "id": 13,
+   "title": "Doa Niat Puasa",
+   "category": "Ramadan",
+   "arabic": "نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ فَرْضِ شَهْرِ رَمَضَانَ هٰذِهِ السَّنَةِ لِلّٰهِ تَعَالَى",
+   "latin": "Nawaitu shauma ghadin 'an adaa-i fardhi syahri ramadhana haadzihis sanati lillaahi ta'aalaa",
+   "translation": "Aku niat berpuasa esok hari untuk menunaikan kewajiban di bulan Ramadan tahun ini karena Allah Ta'ala."
+  },
+  {
+   "id": 14,
+   "title": "Doa Naik Kendaraan",
+   "category": "Perjalanan",
+   "arabic": "سُبْحَانَ الَّذِيْ سَخَّرَ لَنَا هٰذَا وَمَا كُنَّا لَهُ مُقْرِنِيْنَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُوْنَ",
+   "latin": "Subhaanal ladzii sakhkhara lanaa haadzaa wa maa kunnaa lahuu muqriniin wa innaa ilaa rabbinaa lamunqalibuun",
+   "translation": "Maha Suci Allah yang telah menundukkan semua ini untuk kami padahal kami sebelumnya tidak mampu menguasainya. Dan sesungguhnya kami akan kembali kepada Tuhan kami."
+  },
+  {
+   "id": 15,
+   "title": "Doa Ketika Hujan",
+   "category": "Alam",
+   "arabic": "اَللّٰهُمَّ صَيِّبًا نَافِعًا",
+   "latin": "Allaahumma shayyiban naafi'an",
+   "translation": "Ya Allah, turunkanlah hujan yang bermanfaat."
+  },
+  {
+   "id": 16,
+   "title": "Doa Memakai Pakaian",
+   "category": "Harian",
+   "arabic": "اَلْحَمْدُ لِلّٰهِ الَّذِيْ كَسَانِيْ هٰذَا وَرَزَقَنِيْهِ مِنْ غَيْرِ حَوْلٍ مِنِّيْ وَلَا قُوَّةٍ",
+   "latin": "Alhamdulillaahil ladzii kasaanii haadzaa wa razaqaniihi min ghairi hawlin minnii walaa quwwah",
+   "translation": "Segala puji bagi Allah yang telah memberiku pakaian ini dan memberi rezeki tanpa daya dan kekuatan dariku."
+  }
+ ],
+ "ramadanTrivia": [
+  {
+   "text": "Perang Badar terjadi pada 17 Ramadan 2H. 313 pasukan Muslim mengalahkan 1.000 pasukan Quraisy. Kemenangan ini disebut 'Yaumul Furqan' — hari pembeda antara kebenaran dan kebatilan.",
+   "category": "sejarah",
+   "emoji": "⚔️"
+  },
+  {
+   "text": "Al-Quran pertama kali diturunkan pada malam Lailatul Qadar di bulan Ramadan. Malaikat Jibril menemui Rasulullah di Gua Hira dan berkata 'Iqra!' (Bacalah!).",
+   "category": "kisah",
+   "emoji": "📖"
+  },
+  {
+   "text": "Fathu Makkah (Pembebasan Makkah) terjadi pada 20 Ramadan 8H. Rasulullah masuk ke Makkah tanpa pertumpahan darah, dan beliau memaafkan semua penduduk Quraisy.",
+   "category": "sejarah",
+   "emoji": "🕋"
+  },
+  {
+   "text": "Rasulullah SAW bersabda: 'Barangsiapa berpuasa Ramadan karena iman dan mengharap pahala, diampuni dosa-dosanya yang telah lalu.' (HR. Bukhari & Muslim)",
+   "category": "hikmah",
+   "emoji": "🤲"
+  },
+  {
+   "text": "Khadijah binti Khuwailid, istri pertama Rasulullah, wafat pada 10 Ramadan 10H (sebelum Hijrah). Tahun itu disebut 'Aamul Huzn' (Tahun Kesedihan).",
+   "category": "kisah",
+   "emoji": "💔"
+  },
+  {
+   "text": "Di bulan Ramadan, pintu-pintu surga dibuka, pintu-pintu neraka ditutup, dan setan-setan dibelenggu. Ini adalah bulan penuh rahmat dan ampunan.",
+   "category": "hikmah",
+   "emoji": "🌟"
+  },
+  {
+   "text": "Rasulullah SAW sangat dermawan, dan beliau paling dermawan di bulan Ramadan. Kedermawanan beliau seperti angin yang berhembus kencang (tidak menahan apapun).",
+   "category": "kisah",
+   "emoji": "💝"
+  },
+  {
+   "text": "Perang Ain Jalut pada 25 Ramadan 658H: Pasukan Mamluk di bawah Saifuddin Qutuz menghentikan invasi Mongol yang telah menghancurkan Baghdad.",
+   "category": "sejarah",
+   "emoji": "🛡️"
+  },
+  {
+   "text": "Rasulullah SAW bersabda: 'Puasa adalah perisai. Jika salah seorang dari kalian berpuasa, janganlah berkata kotor dan jangan pula berteriak.' (HR. Bukhari)",
+   "category": "hikmah",
+   "emoji": "🛡️"
+  },
+  {
+   "text": "Pertempuran Hattin terjadi pada Ramadan 583H. Salahuddin Al-Ayyubi membebaskan Yerusalem setelah 88 tahun dikuasai tentara Salib.",
+   "category": "sejarah",
+   "emoji": "⚔️"
+  },
+  {
+   "text": "Bilal bin Rabah, muadzin pertama dalam Islam, masuk Islam dan menderita siksaan berat di bawah terik matahari. Abu Bakar membebaskannya dengan membeli dan memerdekakannya.",
+   "category": "kisah",
+   "emoji": "📢"
+  },
+  {
+   "text": "Lailatul Qadar lebih baik dari seribu bulan (83 tahun lebih). Rasulullah menganjurkan untuk mencarinya di 10 malam terakhir Ramadan, terutama malam ganjil.",
+   "category": "hikmah",
+   "emoji": "✨"
+  },
+  {
+   "text": "Universitas Al-Azhar di Kairo, salah satu universitas tertua di dunia, didirikan pada Ramadan 361H oleh Dinasti Fatimiyah.",
+   "category": "sejarah",
+   "emoji": "🏛️"
+  },
+  {
+   "text": "Rasulullah SAW berbuka puasa dengan ruthab (kurma basah). Jika tidak ada, beliau berbuka dengan tamr (kurma kering). Jika tidak ada, beliau minum air.",
+   "category": "kisah",
+   "emoji": "🌴"
+  },
+  {
+   "text": "Imam Syafi'i biasa mengkhatamkan Al-Quran 60 kali di bulan Ramadan — dua kali setiap hari! Beliau adalah salah satu ulama paling berpengaruh dalam sejarah Islam.",
+   "category": "kisah",
+   "emoji": "📚"
+  },
+  {
+   "text": "Rasulullah SAW bersabda: 'Ada tiga orang yang doanya tidak ditolak: pemimpin yang adil, orang yang berpuasa sampai ia berbuka, dan doa orang yang dizalimi.' (HR. Tirmidzi)",
+   "category": "hikmah",
+   "emoji": "🤲"
+  },
+  {
+   "text": "Spanyol Islam (Al-Andalus) mencapai puncak peradabannya selama Ramadan menjadi bulan produktivitas dan ilmu pengetahuan, bukan bulan bermalas-malasan.",
+   "category": "sejarah",
+   "emoji": "🏰"
+  },
+  {
+   "text": "Rasulullah SAW berkata: 'Sahur itu berkah, maka jangan tinggalkan sahur walau hanya seteguk air.' Makan sahur membedakan puasa Muslim dengan puasa agama lain.",
+   "category": "hikmah",
+   "emoji": "🍽️"
+  },
+  {
+   "text": "Umar bin Khattab menetapkan sholat Tarawih berjamaah 20 rakaat di masjid pada masa kekhalifahannya. Sebelumnya, orang-orang sholat sendiri-sendiri.",
+   "category": "sejarah",
+   "emoji": "🕌"
+  },
+  {
+   "text": "Rasulullah SAW melakukan i'tikaf 10 hari terakhir Ramadan setiap tahun. Pada tahun terakhir beliau, beliau beri'tikaf 20 hari.",
+   "category": "kisah",
+   "emoji": "🕌"
+  },
+  {
+   "text": "Puasa mengajarkan empati. Ketika kita merasakan lapar dan haus, kita memahami penderitaan fakir miskin. Ini adalah salah satu hikmah terbesar dari puasa.",
+   "category": "hikmah",
+   "emoji": "❤️"
+  },
+  {
+   "text": "Pada Ramadan 92H, pasukan Muslim di bawah Tariq bin Ziyad menyeberangi Selat Gibraltar dan memulai pembebasan Spanyol (Al-Andalus) dari kekuasaan Visigoth.",
+   "category": "sejarah",
+   "emoji": "⛵"
+  },
+  {
+   "text": "Rasulullah SAW bersabda: 'Demi Dzat yang jiwa Muhammad di tangan-Nya, bau mulut orang yang berpuasa lebih harum di sisi Allah dari bau minyak kasturi.'",
+   "category": "hikmah",
+   "emoji": "🌸"
+  },
+  {
+   "text": "Imam Bukhari memulai penyusunan kitab Sahih Bukhari, kitab hadits paling otentik, dan banyak mengerjakannya di bulan Ramadan sebagai bentuk ibadah.",
+   "category": "kisah",
+   "emoji": "📜"
+  },
+  {
+   "text": "Zakat Fitrah wajib dikeluarkan sebelum sholat Idul Fitri. Rasulullah menetapkannya sebagai 1 sha' (±2,5 kg) makanan pokok untuk membersihkan puasa dari perbuatan sia-sia.",
+   "category": "hikmah",
+   "emoji": "🌾"
+  },
+  {
+   "text": "Perang Tabuk terjadi pada Rajab-Ramadan 9H. Meskipun cuaca sangat panas dan jaraknya jauh, 30.000 pasukan Muslim berbaris menuju perbatasan Romawi.",
+   "category": "sejarah",
+   "emoji": "🏜️"
+  },
+  {
+   "text": "Aisyah RA bertanya kepada Rasulullah: 'Apa yang harus kubaca jika aku mendapati Lailatul Qadar?' Beliau menjawab: 'Bacalah: Allahumma innaka afuwwun tuhibbul afwa fa'fu anni.'",
+   "category": "kisah",
+   "emoji": "🌙"
+  },
+  {
+   "text": "Ilmuwan Muslim seperti Ibnu Sina dan Al-Khawarizmi tetap produktif di bulan Ramadan. Puasa tidak menghalangi mereka dari karya-karya besar yang mengubah dunia.",
+   "category": "sejarah",
+   "emoji": "🔬"
+  },
+  {
+   "text": "Rasulullah SAW bersabda: 'Setiap amal anak Adam dilipat gandakan, satu kebaikan menjadi 10 hingga 700 kali lipat. Allah berfirman: Kecuali puasa, ia untuk-Ku dan Aku yang membalasnya.'",
+   "category": "hikmah",
+   "emoji": "♾️"
+  },
+  {
+   "text": "Pada Ramadan, Rasulullah SAW mengulang hafalan Al-Quran bersama Jibril setiap malam. Tradisi ini menjadi dasar tadarus dan khataman Al-Quran di bulan Ramadan.",
+   "category": "kisah",
+   "emoji": "📖"
+  }
+ ],
+ "generalTrivia": [
+  {
+   "text": "Tahukah kamu? Puasa Senin-Kamis adalah sunnah Rasulullah. Beliau bersabda: 'Amal-amal diperlihatkan pada hari Senin dan Kamis, dan aku suka amalku diperlihatkan sedang aku berpuasa.'",
+   "category": "fakta",
+   "emoji": "📅"
+  },
+  {
+   "text": "Puasa Dawud (sehari puasa, sehari tidak) adalah puasa yang paling dicintai Allah. Nabi Dawud AS melakukannya sepanjang hidupnya.",
+   "category": "kisah",
+   "emoji": "⭐"
+  },
+  {
+   "text": "Puasa 6 hari di bulan Syawal setelah Ramadan pahalanya seperti puasa setahun penuh. Ini karena 30 hari Ramadan + 6 hari Syawal = 36 hari × 10 = 360 hari.",
+   "category": "fakta",
+   "emoji": "🔢"
+  },
+  {
+   "text": "Puasa Arafah (9 Dzulhijjah) menghapus dosa setahun sebelum dan setahun sesudahnya. Ini adalah hari terbaik sepanjang tahun.",
+   "category": "hikmah",
+   "emoji": "🏔️"
+  },
+  {
+   "text": "Rasulullah SAW bersabda: 'Sholat yang paling utama setelah sholat wajib adalah sholat di tengah malam (Tahajud).' — HR. Muslim",
+   "category": "hikmah",
+   "emoji": "🌙"
+  },
+  {
+   "text": "Puasa Asyura (10 Muharram) menghapus dosa setahun yang lalu. Nabi Musa AS dan Bani Israel diselamatkan dari Firaun pada hari ini.",
+   "category": "sejarah",
+   "emoji": "🌊"
+  },
+  {
+   "text": "Masjidil Haram di Makkah adalah masjid terbesar di dunia, mampu menampung lebih dari 2 juta jamaah. Ka'bah di tengahnya adalah kiblat seluruh umat Islam.",
+   "category": "fakta",
+   "emoji": "🕋"
+  }
+ ]
+}
