@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Check, BarChart3 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check, BarChart3 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
   WAJIB_PRAYERS, DEFAULT_PRAYERS, fetchPrayerTimes, getWajibFromPrayers,
@@ -49,10 +49,16 @@ const Tracker = () => {
   const percentage = Math.round(completedCount / 5 * 100);
 
   const weekDays = useMemo(() => {
-    const startOfWeek = new Date(realToday);
+    const startOfWeek = new Date(selectedDate);
     startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
     return Array.from({ length: 7 }, (_, i) => { const d = new Date(startOfWeek); d.setDate(d.getDate() + i); return d; });
-  }, []);
+  }, [selectedDate]);
+
+  const navigateWeek = (dir: number) => {
+    const d = new Date(selectedDate);
+    d.setDate(d.getDate() + dir * 7);
+    setSelectedDate(d);
+  };
 
   const streak = useMemo(() => {
     const d = new Date(realToday);
@@ -76,11 +82,19 @@ const Tracker = () => {
       <div className="absolute pointer-events-none" style={{ width: '100%', height: 286, left: 0, top: 0, background: 'var(--page-header-bg)', zIndex: 0 }} />
 
       <div className="relative z-10 flex flex-col items-center pt-6 px-4 gap-[16px]">
-        <div className="flex flex-col items-center w-full">
-          <h1 className="text-xl font-bold" style={{ color: 'var(--c-text)', letterSpacing: '-0.44px' }}>
-            {isToday ? "Today" : selectedDate.toLocaleDateString("id-ID", { weekday: "long" })}
-          </h1>
-          <span className="text-sm" style={{ color: 'var(--c-text-secondary)', letterSpacing: '-0.15px' }}>{dateTitle}</span>
+        <div className="flex items-center justify-between w-full">
+          <button onClick={() => navigateWeek(-1)} className="p-2 rounded-full">
+            <ChevronLeft className="h-6 w-6" style={{ color: 'var(--c-text-secondary)' }} strokeWidth={2} />
+          </button>
+          <div className="flex flex-col items-center">
+            <h1 className="text-xl font-bold" style={{ color: 'var(--c-text)', letterSpacing: '-0.44px' }}>
+              {isToday ? "Today" : selectedDate.toLocaleDateString("id-ID", { weekday: "long" })}
+            </h1>
+            <span className="text-sm" style={{ color: 'var(--c-text-secondary)', letterSpacing: '-0.15px' }}>{dateTitle}</span>
+          </div>
+          <button onClick={() => navigateWeek(1)} className="p-2 rounded-full">
+            <ChevronRight className="h-6 w-6" style={{ color: 'var(--c-text-secondary)' }} strokeWidth={2} />
+          </button>
         </div>
 
         <div className="flex items-start gap-0 w-full justify-between px-1">

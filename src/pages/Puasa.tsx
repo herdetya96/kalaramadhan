@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { getDayKey, loadDayData, saveDayData, isRamadan, gregorianToHijri, DEFAULT_PRAYERS, fetchPrayerTimes, type DayData, type PrayerSchedule } from "@/lib/kala-utils";
+import { getDayKey, loadDayData, saveDayData, isRamadan, DEFAULT_PRAYERS, fetchPrayerTimes, type DayData, type PrayerSchedule } from "@/lib/kala-utils";
 
 const PUASA_TASKS = [
   { id: "sahur", label: "Makan Sahur" },
@@ -19,6 +19,14 @@ const Puasa = () => {
   const [prayers, setPrayers] = useState<PrayerSchedule[]>(DEFAULT_PRAYERS);
   const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [imsakiyahData, setImsakiyahData] = useState<{ imsak: string; subuh: string; maghrib: string }[]>([]);
+  const [selectedProvinsi, setSelectedProvinsi] = useState<string>('');
+  const [selectedKabkota, setSelectedKabkota] = useState<string>('');
+  const [provinsiList, setProvinsiList] = useState<string[]>([]);
+  const [kabkotaList, setKabkotaList] = useState<string[]>([]);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [imsakiyahLoading, setImsakiyahLoading] = useState(false);
+  const [isAutoDetecting, setIsAutoDetecting] = useState(false);
+  const pendingCityRef = useRef<string>('');
 
   // Load coords
   useEffect(() => {
@@ -41,32 +49,168 @@ const Puasa = () => {
       .catch(() => setPrayers(DEFAULT_PRAYERS));
   }, [userCoords, selectedDate]);
 
-  // Fetch full Ramadan month imsakiyah from Aladhan hijri calendar API
+  // Load saved imsakiyah location preference
   useEffect(() => {
-    if (!userCoords) return;
-    const hijri = gregorianToHijri(realToday);
-    const ramadanYear = hijri.month <= 9 ? hijri.year : hijri.year + 1;
-    const cacheKey = `kala-imsakiyah-${ramadanYear}-${userCoords.lat.toFixed(2)}-${userCoords.lon.toFixed(2)}`;
+    const saved = localStorage.getItem('kala-imsakiyah-location');
+    if (saved) {
+      const { provinsi, kabkota } = JSON.parse(saved);
+      setSelectedProvinsi(provinsi);
+      setSelectedKabkota(kabkota);
+    }
+  }, []);
+
+  // Fetch provinces list from EQuran API
+  useEffect(() => {
+    fetch('https://equran.id/api/v2/imsakiyah/provinsi')
+      .then(r => r.json())
+      .then(data => {
+        if (data.code === 200 && Array.isArray(data.data)) {
+          setProvinsiList(data.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Fetch kabkota list when province changes
+  useEffect(() => {
+    if (!selectedProvinsi) return;
+    fetch('https://equran.id/api/v2/imsakiyah/kabkota', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provinsi: selectedProvinsi }),
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.code === 200 && Array.isArray(data.data)) {
+          setKabkotaList(data.data);
+        }
+      })
+      .catch(() => {});
+  }, [selectedProvinsi]);
+
+  // Auto-detect provinsi/kabkota from GPS via reverse geocoding (only when no saved location)
+  useEffect(() => {
+    if (selectedProvinsi || !userCoords || provinsiList.length === 0) return;
+    if (localStorage.getItem('kala-imsakiyah-location')) return;
+
+    // Normalize: strip dots, lowercase, collapse spaces, expand abbrevs
+    const norm = (s: string) =>
+      s.toLowerCase()
+        .replace(/kabupaten/gi, 'kab')
+        .replace(/[.]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    // Extract meaningful keywords (drop generic admin words)
+    const STOP = new Set(['daerah', 'khusus', 'ibukota', 'istimewa', 'provinsi', 'kabupaten', 'kota', 'kab', 'di', 'dki', 'the']);
+    const keywords = (s: string) =>
+      s.toLowerCase().split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+
+    const matchProvinsi = (state: string) => {
+      const normState = norm(state);
+      return (
+        // 1. Exact normalized match
+        provinsiList.find(p => norm(p) === normState) ||
+        // 2. Substring match
+        provinsiList.find(p => norm(p).includes(normState) || normState.includes(norm(p))) ||
+        // 3. Keyword match (handles "Daerah Khusus Ibukota Jakarta" → "DKI Jakarta")
+        provinsiList.find(p => keywords(state).some(k => norm(p).includes(k)))
+      );
+    };
+
+    const doMatch = (state: string, city: string) => {
+      const matched = matchProvinsi(state);
+      if (matched) {
+        setSelectedProvinsi(matched);
+        pendingCityRef.current = city;
+      }
+      setIsAutoDetecting(false);
+    };
+
+    const cacheKey = `kala-geocode-${userCoords.lat.toFixed(3)}-${userCoords.lon.toFixed(3)}`;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      const { state, city } = JSON.parse(cached);
+      doMatch(state, city);
+      return;
+    }
+
+    setIsAutoDetecting(true);
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${userCoords.lat}&lon=${userCoords.lon}&format=json`, {
+      headers: { 'Accept-Language': 'id' },
+    })
+      .then(r => r.json())
+      .then(data => {
+        const state = data.address?.state || '';
+        // Try multiple city fields in order of specificity
+        const city =
+          data.address?.city ||
+          data.address?.county ||
+          data.address?.city_district ||
+          data.address?.town ||
+          data.address?.municipality ||
+          '';
+        localStorage.setItem(cacheKey, JSON.stringify({ state, city }));
+        doMatch(state, city);
+      })
+      .catch(() => setIsAutoDetecting(false));
+
+  }, [userCoords, provinsiList, selectedProvinsi]);
+
+  // Auto-match kabkota once kabkotaList is ready (from reverse geocoding pendingCity)
+  useEffect(() => {
+    if (!pendingCityRef.current || kabkotaList.length === 0 || selectedKabkota) return;
+
+    const norm = (s: string) =>
+      s.toLowerCase().replace(/kabupaten/gi, 'kab').replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
+    const STOP = new Set(['daerah', 'khusus', 'ibukota', 'istimewa', 'provinsi', 'kabupaten', 'kota', 'kab']);
+    const keywords = (s: string) =>
+      s.toLowerCase().split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+
+    const city = pendingCityRef.current;
+    const normCity = norm(city);
+    const matched =
+      kabkotaList.find(k => norm(k) === normCity) ||
+      kabkotaList.find(k => norm(k).includes(normCity) || normCity.includes(norm(k))) ||
+      kabkotaList.find(k => keywords(city).some(kw => norm(k).includes(kw)));
+
+    if (matched) {
+      setSelectedKabkota(matched);
+      pendingCityRef.current = '';
+    }
+  }, [kabkotaList, selectedKabkota]);
+
+  // Fetch full Ramadan imsakiyah from EQuran API
+  useEffect(() => {
+    if (!selectedProvinsi || !selectedKabkota) return;
+    const cacheKey = `kala-imsakiyah-equran-${selectedProvinsi}-${selectedKabkota}`;
     const cached = localStorage.getItem(cacheKey);
     if (cached) {
       setImsakiyahData(JSON.parse(cached));
       return;
     }
-    fetch(`https://api.aladhan.com/v1/hijriCalendar/9/${ramadanYear}?latitude=${userCoords.lat}&longitude=${userCoords.lon}&method=20`)
+    setImsakiyahLoading(true);
+    fetch('https://equran.id/api/v2/imsakiyah', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provinsi: selectedProvinsi, kabkota: selectedKabkota }),
+    })
       .then(r => r.json())
       .then(data => {
-        if (data.code === 200 && data.data) {
-          const schedule = data.data.map((day: any) => ({
-            imsak: day.timings.Imsak?.split(' ')[0] || '-',
-            subuh: day.timings.Fajr?.split(' ')[0] || '-',
-            maghrib: day.timings.Maghrib?.split(' ')[0] || '-',
+        if (data.code === 200 && data.data?.imsakiyah) {
+          const schedule = data.data.imsakiyah.map((day: any) => ({
+            imsak: day.imsak || '-',
+            subuh: day.subuh || '-',
+            maghrib: day.maghrib || '-',
           }));
           setImsakiyahData(schedule);
           localStorage.setItem(cacheKey, JSON.stringify(schedule));
+          localStorage.setItem('kala-imsakiyah-location', JSON.stringify({ provinsi: selectedProvinsi, kabkota: selectedKabkota }));
         }
       })
-      .catch(() => {});
-  }, [userCoords]);
+      .catch(() => {})
+      .finally(() => setImsakiyahLoading(false));
+  }, [selectedProvinsi, selectedKabkota]);
 
   useEffect(() => {
     setDayData(loadDayData(selectedDate));
@@ -322,34 +466,93 @@ const Puasa = () => {
         <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }}
           className="w-full rounded-3xl p-4 flex flex-col gap-3"
           style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border-warm)', boxShadow: 'var(--s-card)' }}>
-          <h2 className="text-lg font-semibold" style={{ color: 'var(--c-text)', letterSpacing: '-0.44px' }}>Jadwal Imsakiyah</h2>
-          <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--c-border-warm)' }}>
-            <div className="grid grid-cols-4 gap-0 px-4 py-2.5" style={{ background: 'var(--c-surface-alt)' }}>
-              <span className="text-[10px] font-semibold" style={{ color: 'var(--c-text-muted)' }}>Hari</span>
-              <span className="text-[10px] font-semibold text-center" style={{ color: 'var(--c-text-muted)' }}>Imsak</span>
-              <span className="text-[10px] font-semibold text-center" style={{ color: 'var(--c-text-muted)' }}>Subuh</span>
-              <span className="text-[10px] font-semibold text-center" style={{ color: 'var(--c-text-muted)' }}>Maghrib</span>
-            </div>
-            <div className="max-h-64 overflow-y-auto">
-              {Array.from({ length: imsakiyahData.length || 30 }, (_, i) => {
-                const daySchedule = imsakiyahData[i];
-                const imsakTime = daySchedule?.imsak || prayers.find(p => p.name === "Imsak")?.time || "-";
-                const subuhTime = daySchedule?.subuh || prayers.find(p => p.name === "Subuh")?.time || "-";
-                const maghribTime = daySchedule?.maghrib || prayers.find(p => p.name === "Maghrib")?.time || "-";
-                const isCurrent = ramadan.isRamadan && ramadan.dayOfRamadan === i + 1;
-                return (
-                  <div key={i} className="grid grid-cols-4 gap-0 px-4 py-2.5 text-xs"
-                    style={{ borderTop: '1px solid var(--c-border-warm)',
-                      ...(isCurrent ? { background: 'linear-gradient(180deg, rgba(125,248,173,0.15) 0%, rgba(249,255,210,0.15) 100%)' } : {}) }}>
-                    <span className="font-semibold" style={{ color: isCurrent ? '#38CA5E' : 'var(--c-text)' }}>{i + 1}</span>
-                    <span className="text-center" style={{ color: 'var(--c-text-secondary)' }}>{imsakTime}</span>
-                    <span className="text-center" style={{ color: 'var(--c-text-secondary)' }}>{subuhTime}</span>
-                    <span className="text-center" style={{ color: 'var(--c-text-secondary)' }}>{maghribTime}</span>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold" style={{ color: 'var(--c-text)', letterSpacing: '-0.44px' }}>Jadwal Imsakiyah</h2>
+            <button onClick={() => setShowLocationPicker(v => !v)}
+              className="text-xs font-bold px-3 py-1.5 rounded-full"
+              style={{ background: 'var(--c-surface-alt)', color: 'var(--c-text-dark)' }}>
+              {selectedKabkota ? 'Ganti Kota' : 'Pilih Kota'}
+            </button>
           </div>
+
+          {selectedKabkota && !showLocationPicker && (
+            <span className="text-xs" style={{ color: 'var(--c-text-muted)', marginTop: -4 }}>
+              {selectedKabkota}, {selectedProvinsi}
+            </span>
+          )}
+
+          {showLocationPicker && (
+            <div className="flex flex-col gap-2">
+              <select value={selectedProvinsi}
+                onChange={e => { setSelectedProvinsi(e.target.value); setSelectedKabkota(''); setImsakiyahData([]); }}
+                className="w-full text-sm px-3 py-2 rounded-xl outline-none"
+                style={{ background: 'var(--c-surface-alt)', color: 'var(--c-text)', border: '1px solid var(--c-border-warm)' }}>
+                <option value="">Pilih Provinsi...</option>
+                {provinsiList.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+              {selectedProvinsi && (
+                <select value={selectedKabkota}
+                  onChange={e => { setSelectedKabkota(e.target.value); if (e.target.value) setShowLocationPicker(false); }}
+                  className="w-full text-sm px-3 py-2 rounded-xl outline-none"
+                  style={{ background: 'var(--c-surface-alt)', color: 'var(--c-text)', border: '1px solid var(--c-border-warm)' }}>
+                  <option value="">Pilih Kab/Kota...</option>
+                  {kabkotaList.map(k => <option key={k} value={k}>{k}</option>)}
+                </select>
+              )}
+            </div>
+          )}
+
+          {!selectedKabkota && !showLocationPicker && (
+            <div className="py-6 flex flex-col items-center gap-2">
+              {isAutoDetecting ? (
+                <>
+                  <span className="text-2xl">📡</span>
+                  <span className="text-sm text-center" style={{ color: 'var(--c-text-muted)' }}>
+                    Mendeteksi lokasi otomatis...
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-2xl">📍</span>
+                  <span className="text-sm text-center" style={{ color: 'var(--c-text-muted)' }}>
+                    Pilih kota untuk melihat jadwal imsakiyah Ramadan 1447H
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+
+          {imsakiyahLoading && (
+            <div className="py-4 text-center text-sm" style={{ color: 'var(--c-text-muted)' }}>
+              Memuat jadwal...
+            </div>
+          )}
+
+          {imsakiyahData.length > 0 && (
+            <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--c-border-warm)' }}>
+              <div className="grid grid-cols-4 gap-0 px-4 py-2.5" style={{ background: 'var(--c-surface-alt)' }}>
+                <span className="text-[10px] font-semibold" style={{ color: 'var(--c-text-muted)' }}>Hari</span>
+                <span className="text-[10px] font-semibold text-center" style={{ color: 'var(--c-text-muted)' }}>Imsak</span>
+                <span className="text-[10px] font-semibold text-center" style={{ color: 'var(--c-text-muted)' }}>Subuh</span>
+                <span className="text-[10px] font-semibold text-center" style={{ color: 'var(--c-text-muted)' }}>Maghrib</span>
+              </div>
+              <div className="max-h-64 overflow-y-auto">
+                {imsakiyahData.map((daySchedule, i) => {
+                  const isCurrent = ramadan.isRamadan && ramadan.dayOfRamadan === i + 1;
+                  return (
+                    <div key={i} className="grid grid-cols-4 gap-0 px-4 py-2.5 text-xs"
+                      style={{ borderTop: '1px solid var(--c-border-warm)',
+                        ...(isCurrent ? { background: 'linear-gradient(180deg, rgba(125,248,173,0.15) 0%, rgba(249,255,210,0.15) 100%)' } : {}) }}>
+                      <span className="font-semibold" style={{ color: isCurrent ? '#38CA5E' : 'var(--c-text)' }}>{i + 1}</span>
+                      <span className="text-center" style={{ color: 'var(--c-text-secondary)' }}>{daySchedule.imsak}</span>
+                      <span className="text-center" style={{ color: 'var(--c-text-secondary)' }}>{daySchedule.subuh}</span>
+                      <span className="text-center" style={{ color: 'var(--c-text-secondary)' }}>{daySchedule.maghrib}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </motion.div>
       </div>
     </div>

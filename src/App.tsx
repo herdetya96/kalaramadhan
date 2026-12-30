@@ -3,7 +3,12 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Fragment, useEffect, useState } from "react";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { isSyncDue, setSyncUser, syncWithCloud, SYNCED_EVENT } from "./lib/cloud-sync";
 import Welcome from "./pages/Welcome";
+import LoginPage from "./pages/LoginPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import Today from "./pages/Today";
 import Tracker from "./pages/Tracker";
 import Puasa from "./pages/Puasa";
@@ -21,6 +26,30 @@ import BottomNav from "./components/BottomNav";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+// Keeps this device and the cloud in step: on open, on return to the app, and when back online.
+const SyncManager = () => {
+  const { user } = useAuth();
+  const userId = user?.id;
+
+  useEffect(() => {
+    setSyncUser(userId ?? null);
+    if (!userId) return;
+    const syncIfDue = () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine || !isSyncDue(userId)) return;
+      syncWithCloud(userId).catch((err) => console.warn("[Kala Sync] failed, will retry:", err));
+    };
+    syncIfDue();
+    document.addEventListener("visibilitychange", syncIfDue);
+    window.addEventListener("online", syncIfDue);
+    return () => {
+      document.removeEventListener("visibilitychange", syncIfDue);
+      window.removeEventListener("online", syncIfDue);
+    };
+  }, [userId]);
+
+  return null;
+};
 
 // Apply saved theme on app load (without useTheme hook, just read localStorage)
 const initTheme = () => {
@@ -40,34 +69,55 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
-const App = () => {
-  const isOnboarded = localStorage.getItem("kala_onboarded") === "true";
+// Shows local data at once and re-mounts the page when a sync brings in changes.
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const [version, setVersion] = useState(0);
 
+  useEffect(() => {
+    const refresh = () => setVersion((v) => v + 1);
+    window.addEventListener(SYNCED_EVENT, refresh);
+    return () => window.removeEventListener(SYNCED_EVENT, refresh);
+  }, []);
+
+  if (localStorage.getItem("kala_onboarded") !== "true") return <Navigate to="/welcome" replace />;
+  return <Fragment key={version}>{children}</Fragment>;
+};
+
+const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={isOnboarded ? <Navigate to="/today" replace /> : <Navigate to="/welcome" replace />} />
-            <Route path="/welcome" element={<div className="mx-auto max-w-md"><Welcome /></div>} />
-            <Route path="/today" element={<AppLayout><Today /></AppLayout>} />
-            <Route path="/tracker" element={<AppLayout><Tracker /></AppLayout>} />
-            <Route path="/progress" element={<AppLayout><Progress /></AppLayout>} />
-            <Route path="/puasa" element={<AppLayout><Puasa /></AppLayout>} />
-            <Route path="/quran" element={<AppLayout><Quran /></AppLayout>} />
-            <Route path="/doa" element={<AppLayout><DoaHarian /></AppLayout>} />
-            <Route path="/qibla" element={<AppLayout><Qibla /></AppLayout>} />
-            <Route path="/tools" element={<AppLayout><ZakatCalculator /></AppLayout>} />
-            <Route path="/tools/zakat" element={<AppLayout><ZakatCalculator /></AppLayout>} />
-            <Route path="/tools/ramadan" element={<AppLayout><RamadanInfo /></AppLayout>} />
-            <Route path="/settings" element={<AppLayout><SettingsPage /></AppLayout>} />
-            <Route path="/install" element={<div className="mx-auto max-w-md"><Install /></div>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
+      <AuthProvider>
+        <SyncManager />
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={
+                <ProtectedRoute>
+                  <Navigate to="/today" replace />
+                </ProtectedRoute>
+              } />
+              <Route path="/welcome" element={<div className="mx-auto max-w-md"><Welcome /></div>} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/today" element={<ProtectedRoute><AppLayout><Today /></AppLayout></ProtectedRoute>} />
+              <Route path="/tracker" element={<ProtectedRoute><AppLayout><Tracker /></AppLayout></ProtectedRoute>} />
+              <Route path="/progress" element={<ProtectedRoute><AppLayout><Progress /></AppLayout></ProtectedRoute>} />
+              <Route path="/puasa" element={<ProtectedRoute><AppLayout><Puasa /></AppLayout></ProtectedRoute>} />
+              <Route path="/quran" element={<ProtectedRoute><AppLayout><Quran /></AppLayout></ProtectedRoute>} />
+              <Route path="/doa" element={<ProtectedRoute><AppLayout><DoaHarian /></AppLayout></ProtectedRoute>} />
+              <Route path="/qibla" element={<ProtectedRoute><AppLayout><Qibla /></AppLayout></ProtectedRoute>} />
+              <Route path="/tools" element={<ProtectedRoute><AppLayout><ZakatCalculator /></AppLayout></ProtectedRoute>} />
+              <Route path="/tools/zakat" element={<ProtectedRoute><AppLayout><ZakatCalculator /></AppLayout></ProtectedRoute>} />
+              <Route path="/tools/ramadan" element={<ProtectedRoute><AppLayout><RamadanInfo /></AppLayout></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><AppLayout><SettingsPage /></AppLayout></ProtectedRoute>} />
+              <Route path="/install" element={<div className="mx-auto max-w-md"><Install /></div>} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 };

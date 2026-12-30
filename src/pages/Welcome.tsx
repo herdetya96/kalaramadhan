@@ -38,7 +38,7 @@ const Welcome = () => {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.6, duration: 0.4 }}
         whileTap={{ scale: 0.97 }}
-        onClick={() => { localStorage.setItem("kala_onboarded", "true"); navigate("/today"); }}
+        onClick={() => { navigate("/login"); }}
         className="w-full flex items-center justify-center gap-0.5 rounded-[40px] py-6 text-xl font-bold"
         style={{
           background: 'linear-gradient(180deg, #7DF8AD 0%, #F9FFD2 100%)',

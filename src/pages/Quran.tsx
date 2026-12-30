@@ -7,6 +7,7 @@ import {
   Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription,
 } from "@/components/ui/drawer";
 import { getSurahTranslation } from "@/lib/surah-translations";
+import { saveSynced } from "@/lib/cloud-sync";
 
 interface JuzInfo {
   number: number;
@@ -102,7 +103,7 @@ function getQuranProgress(): { lastSurah: number; lastAyah: number } {
 }
 
 function saveQuranProgress(surah: number, ayah: number) {
-  localStorage.setItem(QURAN_PROGRESS_KEY, JSON.stringify({ lastSurah: surah, lastAyah: ayah }));
+  saveSynced(QURAN_PROGRESS_KEY, { lastSurah: surah, lastAyah: ayah });
 }
 
 function getBookmarks(): BookmarkedAyah[] {
@@ -112,7 +113,7 @@ function getBookmarks(): BookmarkedAyah[] {
 }
 
 function saveBookmarks(bookmarks: BookmarkedAyah[]) {
-  localStorage.setItem(QURAN_BOOKMARKS_KEY, JSON.stringify(bookmarks));
+  saveSynced(QURAN_BOOKMARKS_KEY, bookmarks);
 }
 
 function getKhatamSessions(): KhatamSession[] {
@@ -122,7 +123,7 @@ function getKhatamSessions(): KhatamSession[] {
 }
 
 function saveKhatamSessions(sessions: KhatamSession[]) {
-  localStorage.setItem(QURAN_KHATAM_KEY, JSON.stringify(sessions));
+  saveSynced(QURAN_KHATAM_KEY, sessions);
 }
 
 function getDaysRemaining(targetDate: string): number {

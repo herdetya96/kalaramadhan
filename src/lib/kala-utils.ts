@@ -1,3 +1,5 @@
+import { saveSynced } from "@/lib/cloud-sync";
+
 // Hijri date utilities - approximate calculation
 // Ramadan 1447H starts approximately Feb 18, 2026
 
@@ -67,7 +69,52 @@ function timeToMinutes(time: string): number {
   return h * 60 + m;
 }
 
-function buildPrayerSchedule(timings: Record<string, string>): PrayerSchedule[] {
+function buildPrayerScheduleFromEQuran(day: Record<string, string>): PrayerSchedule[] {
+  const map = [
+    { key: "imsak", name: "Imsak" },
+    { key: "subuh", name: "Subuh" },
+    { key: "terbit", name: "Terbit" },
+    { key: "dzuhur", name: "Dzuhur" },
+    { key: "ashar", name: "Ashar" },
+    { key: "maghrib", name: "Maghrib" },
+    { key: "isya", name: "Isya" },
+  ];
+  return map.map(({ key, name }) => {
+    const time = day[key] || "00:00";
+    return { name, time, minutes: timeToMinutes(time) };
+  });
+}
+
+async function fetchPrayerTimesEQuran(
+  provinsi: string, kabkota: string, date: Date
+): Promise<PrayerSchedule[]> {
+  const bulan = date.getMonth() + 1;
+  const tahun = date.getFullYear();
+  const day = date.getDate();
+  const cacheKey = `kala-shalat-equran-${provinsi}-${kabkota}-${tahun}-${bulan}`;
+
+  const cached = localStorage.getItem(cacheKey);
+  if (cached) {
+    const jadwal = JSON.parse(cached);
+    const dayData = jadwal.find((d: any) => d.tanggal === day);
+    if (dayData) return buildPrayerScheduleFromEQuran(dayData);
+  }
+
+  const res = await fetch('https://equran.id/api/v2/shalat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provinsi, kabkota, bulan, tahun }),
+  });
+  const data = await res.json();
+  if (data.code !== 200 || !data.data?.jadwal) throw new Error("EQuran API error");
+
+  localStorage.setItem(cacheKey, JSON.stringify(data.data.jadwal));
+  const dayData = data.data.jadwal.find((d: any) => d.tanggal === day);
+  if (!dayData) throw new Error("Day not found in EQuran response");
+  return buildPrayerScheduleFromEQuran(dayData);
+}
+
+function buildPrayerScheduleFromAladhan(timings: Record<string, string>): PrayerSchedule[] {
   const clean = (t: string) => t.replace(/\s*\(.*\)/, "");
   const map: { apiKey: string; name: string }[] = [
     { apiKey: "Imsak", name: "Imsak" },
@@ -87,6 +134,18 @@ function buildPrayerSchedule(timings: Record<string, string>): PrayerSchedule[] 
 export async function fetchPrayerTimes(
   lat: number, lon: number, date: Date
 ): Promise<PrayerSchedule[]> {
+  // Prefer EQuran API when location has been resolved
+  const savedLocation = localStorage.getItem('kala-imsakiyah-location');
+  if (savedLocation) {
+    const { provinsi, kabkota } = JSON.parse(savedLocation);
+    try {
+      return await fetchPrayerTimesEQuran(provinsi, kabkota, date);
+    } catch {
+      // fall through to Aladhan
+    }
+  }
+
+  // Fallback: Aladhan GPS-based API
   const dateStr = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
   const cacheKey = `kala-prayers-${dateStr}-${lat.toFixed(2)}-${lon.toFixed(2)}`;
   const cached = localStorage.getItem(cacheKey);
@@ -97,7 +156,7 @@ export async function fetchPrayerTimes(
   );
   const data = await res.json();
   if (data.code !== 200) throw new Error("API error");
-  const prayers = buildPrayerSchedule(data.data.timings);
+  const prayers = buildPrayerScheduleFromAladhan(data.data.timings);
   localStorage.setItem(cacheKey, JSON.stringify(prayers));
   return prayers;
 }
@@ -155,8 +214,7 @@ export function loadDayData(date: Date): DayData {
 }
 
 export function saveDayData(date: Date, data: DayData): void {
-  const key = DATA_PREFIX + getDayKey(date);
-  localStorage.setItem(key, JSON.stringify(data));
+  saveSynced(DATA_PREFIX + getDayKey(date), data);
 }
 
 export function getWeekData(startDate: Date): DayData[] {
