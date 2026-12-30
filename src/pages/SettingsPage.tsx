@@ -1,7 +1,10 @@
-import { useState, useRef } from "react";
-import { MapPin, Bell, Info, Loader2, Download, Upload, User, ChevronRight, LogIn, Moon as MoonIcon, Sun as SunIcon } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { MapPin, Bell, Info, Loader2, Download, Upload, User, ChevronRight, LogIn, LogOut, RefreshCw, Moon as MoonIcon, Sun as SunIcon, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuth } from "@/contexts/AuthContext";
+import { saveSynced, syncWithCloud } from "@/lib/cloud-sync";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,9 +15,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle } from
 "@/components/ui/alert-dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 const SettingsPage = () => {
   const { theme, toggleTheme } = useTheme();
+  const { user, logOut } = useAuth();
+  const navigate = useNavigate();
   const [currentLocation, setCurrentLocation] = useState<string>(() =>
   localStorage.getItem("kala-user-location") || ""
   );
@@ -23,7 +29,44 @@ const SettingsPage = () => {
   const [pendingImportData, setPendingImportData] = useState<Record<string, any> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const isLoggedIn = false;
+  const isLoggedIn = !!user;
+
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
+  useEffect(() => {
+    if (!feedbackOpen) return;
+    if (document.querySelector('script[src="https://tally.so/widgets/embed.js"]')) {
+      (window as any).Tally?.loadEmbeds();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://tally.so/widgets/embed.js";
+    script.onload = () => (window as any).Tally?.loadEmbeds();
+    document.body.appendChild(script);
+  }, [feedbackOpen]);
+
+  const handleLogout = async () => {
+    try {
+      await logOut();
+      navigate("/login");
+    } catch {
+      toast.error("Gagal keluar, coba lagi saat online");
+    }
+  };
+
+  const handleSync = async () => {
+    if (!user || isSyncing) return;
+    setIsSyncing(true);
+    try {
+      await syncWithCloud(user.id);
+      toast.success("Data berhasil disinkronkan");
+    } catch {
+      toast.error("Gagal sinkronisasi data");
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   const handleRecalibrate = () => {
     if (isCalibrating) return;
@@ -93,12 +136,14 @@ const SettingsPage = () => {
   const confirmImport = () => {
     if (!pendingImportData) return;
     const d = pendingImportData;
-    if (d.dailyData && typeof d.dailyData === "object") { Object.entries(d.dailyData).forEach(([date, val]) => { localStorage.setItem(`kala_data_${date}`, JSON.stringify(val)); }); }
-    if (d.quranProgress !== undefined) localStorage.setItem("kala_quran_progress", JSON.stringify(d.quranProgress));
-    if (d.quranBookmarks !== undefined) localStorage.setItem("kala_quran_bookmarks", JSON.stringify(d.quranBookmarks));
-    if (d.quranKhatam !== undefined) localStorage.setItem("kala_quran_khatam", JSON.stringify(d.quranKhatam));
+
+    if (d.dailyData && typeof d.dailyData === "object") { Object.entries(d.dailyData).forEach(([date, val]) => { saveSynced(`kala_data_${date}`, val); }); }
+    if (d.quranProgress !== undefined) saveSynced("kala_quran_progress", d.quranProgress);
+    if (d.quranBookmarks !== undefined) saveSynced("kala_quran_bookmarks", d.quranBookmarks);
+    if (d.quranKhatam !== undefined) saveSynced("kala_quran_khatam", d.quranKhatam);
     if (d.location) localStorage.setItem("kala-user-location", d.location);
     if (d.coords) localStorage.setItem("kala-user-coords", JSON.stringify(d.coords));
+
     toast.success("Data berhasil diimpor, memuat ulang...");
     setPendingImportData(null); setImportDialogOpen(false);
     setTimeout(() => window.location.reload(), 800);
@@ -136,9 +181,19 @@ const SettingsPage = () => {
     { icon: Upload, label: "Import Data", desc: "Pulihkan data dari file backup", onClick: handleImportClick }]
   },
   {
+    title: "Akun",
+    items: isLoggedIn
+      ? [
+          { icon: RefreshCw, label: isSyncing ? "Menyinkronkan..." : "Sinkronisasi Data", desc: "Sinkronkan data lokal & cloud", onClick: handleSync },
+          { icon: LogOut, label: "Keluar", desc: "Keluar dari akun Kala", onClick: handleLogout },
+        ]
+      : [{ icon: LogIn, label: "Masuk ke Akun", desc: "Login untuk sinkronisasi data ke cloud", onClick: () => navigate("/login") }]
+  },
+  {
     title: "Lainnya",
     items: [
-    { icon: Info, label: "Tentang Kala", desc: "Versi 1.0 — Pendamping ibadah harianmu" }]
+    { icon: Info, label: "Tentang Kala", desc: "Versi 1.0 — Pendamping ibadah harianmu" },
+    { icon: MessageSquare, label: "Beri Masukan", desc: "Bantu kami tingkatkan Kala", onClick: () => setFeedbackOpen(true) }]
   }];
 
   return (
@@ -154,13 +209,13 @@ const SettingsPage = () => {
         <div className="flex items-center gap-4 rounded-2xl p-4 cursor-pointer active:scale-[0.98] transition-transform"
           style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border-warm)', boxShadow: 'var(--s-card)' }}>
           <div className="flex h-12 w-12 items-center justify-center rounded-full flex-shrink-0" style={{ background: 'hsl(var(--primary) / 0.12)' }}>
-            {isLoggedIn ? <img src="" alt="avatar" className="h-12 w-12 rounded-full object-cover" /> : <User className="h-5 w-5 text-primary" />}
+            <User className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
             {isLoggedIn ? (
-              <><p className="font-semibold text-base truncate" style={{ color: 'var(--c-text)' }}>Nama User</p><p className="text-xs truncate" style={{ color: 'var(--c-text-muted)' }}>email@example.com</p></>
+              <><p className="font-semibold text-base truncate" style={{ color: 'var(--c-text)' }}>{user?.user_metadata.display_name || "Pengguna Kala"}</p><p className="text-xs truncate" style={{ color: 'var(--c-text-muted)' }}>{user?.email}</p></>
             ) : (
-              <><p className="font-semibold text-base" style={{ color: 'var(--c-text)' }}>Masuk ke Akun</p><p className="text-xs" style={{ color: 'var(--c-text-muted)' }}>Fitur ini akan tersedia secepatnya!</p></>
+              <><p className="font-semibold text-base" style={{ color: 'var(--c-text)' }}>Masuk ke Akun</p><p className="text-xs" style={{ color: 'var(--c-text-muted)' }}>Aktifkan sinkronisasi data ke cloud</p></>
             )}
           </div>
           {!isLoggedIn && <LogIn className="h-5 w-5 text-primary flex-shrink-0" />}
@@ -199,6 +254,21 @@ const SettingsPage = () => {
       </div>
 
       <input ref={fileInputRef} type="file" accept=".json" className="hidden" onChange={handleFileChange} />
+
+      <Sheet open={feedbackOpen} onOpenChange={setFeedbackOpen}>
+        <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl p-0 flex flex-col" style={{ background: 'var(--c-surface)', maxWidth: '100vw' }}>
+          <SheetHeader className="px-4 pt-4 pb-2 flex-shrink-0 border-b" style={{ borderColor: 'var(--c-border-warm)' }}>
+            <SheetTitle style={{ color: 'var(--c-text)' }}>Beri Masukan</SheetTitle>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto w-full">
+            <iframe
+              data-tally-src="https://tally.so/embed/q4bW1O?alignLeft=1&hideTitle=1&dynamicHeight=1"
+              style={{ width: '100%', minHeight: '400px', border: 'none', display: 'block' }}
+              title="Formulir Masukan Kala"
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <AlertDialog open={importDialogOpen} onOpenChange={setImportDialogOpen}>
         <AlertDialogContent className="rounded-2xl mx-4 max-w-sm">
